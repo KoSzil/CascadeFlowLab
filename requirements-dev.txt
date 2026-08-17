@@ -1,0 +1,5 @@
+-r requirements-demo.txt
+pytest>=8.0
+nbformat>=5.10
+nbclient>=0.10
+ruff>=0.9

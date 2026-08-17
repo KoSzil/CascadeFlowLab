@@ -1,0 +1,89 @@
+name: cascadeflow
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-cascadeflow}
+      POSTGRES_USER: ${POSTGRES_USER:-cascadeflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cascadeflow}
+    ports:
+      - "${CASCADEFLOW_DB_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-cascadeflow} -d ${POSTGRES_DB:-cascadeflow}"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 2s
+    volumes:
+      - cascadeflow_pg:/var/lib/postgresql/data
+
+  demo:
+    build:
+      context: .
+      dockerfile: docker/demo/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    working_dir: /workspace
+    environment:
+      CASCADEFLOW_DATABASE_URL: postgresql://${POSTGRES_USER:-cascadeflow}:${POSTGRES_PASSWORD:-cascadeflow}@db:5432/${POSTGRES_DB:-cascadeflow}
+      HF_HOME: /root/.cache/huggingface
+      PYTHONPATH: /workspace/src
+    volumes:
+      - .:/workspace
+      - cascadeflow_hf:/root/.cache/huggingface
+    profiles: ["demo"]
+    command: ["cascadeflow", "run", "--config", "configs/demo.yaml"]
+
+  notebook:
+    build:
+      context: .
+      dockerfile: docker/demo/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    working_dir: /workspace
+    environment:
+      CASCADEFLOW_DATABASE_URL: postgresql://${POSTGRES_USER:-cascadeflow}:${POSTGRES_PASSWORD:-cascadeflow}@db:5432/${POSTGRES_DB:-cascadeflow}
+      HF_HOME: /root/.cache/huggingface
+      PYTHONPATH: /workspace/src
+    volumes:
+      - .:/workspace
+      - cascadeflow_hf:/root/.cache/huggingface
+    ports:
+      - "${CASCADEFLOW_JUPYTER_PORT:-8888}:8888"
+    profiles: ["notebook"]
+    command:
+      - python
+      - -m
+      - jupyter
+      - lab
+      - --ip=0.0.0.0
+      - --port=8888
+      - --no-browser
+      - --allow-root
+      - --ServerApp.token=
+      - --ServerApp.password=
+
+  openfoam-demo:
+    build:
+      context: .
+      dockerfile: docker/openfoam14/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    working_dir: /workspace
+    environment:
+      CASCADEFLOW_DATABASE_URL: postgresql://${POSTGRES_USER:-cascadeflow}:${POSTGRES_PASSWORD:-cascadeflow}@db:5432/${POSTGRES_DB:-cascadeflow}
+      HF_HOME: /root/.cache/huggingface
+      PYTHONPATH: /workspace/src
+    volumes:
+      - .:/workspace
+      - cascadeflow_hf:/root/.cache/huggingface
+    profiles: ["openfoam"]
+    command: ["cascadeflow", "run", "--config", "configs/openfoam_v14.yaml"]
+
+volumes:
+  cascadeflow_pg:
+  cascadeflow_hf:

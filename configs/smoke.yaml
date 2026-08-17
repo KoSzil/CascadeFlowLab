@@ -1,0 +1,55 @@
+seed: 3
+run_id: smoke
+output_dir: outputs
+
+problem:
+  nu: 1.0e-5
+  length_m: 0.20
+  height_bounds_m: [0.009, 0.015]
+  pressure_drop_bounds_kin: [0.002, 0.008]
+  sample_y_m: [0.001, 0.002, 0.003, 0.004, 0.005, 0.006, 0.007, 0.008]
+
+target:
+  mode: analytic_demo
+  height_m: 0.0127
+  pressure_drop_kin: 0.0058
+
+fidelities:
+  coarse: {level: 0, nx: 12, ny: 5, residual_tolerance: 1.0e-3, relative_cost: 1.0}
+  medium: {level: 1, nx: 20, ny: 8, residual_tolerance: 1.0e-5, relative_cost: 3.0}
+  fine: {level: 2, nx: 30, ny: 12, residual_tolerance: 1.0e-7, relative_cost: 8.0}
+
+simulation: {backend: fd}
+
+surrogate:
+  members: 2
+  hidden: [16]
+  velocity_scale: 0.1
+  initial_epochs: 8
+  update_epochs: 5
+  learning_rate: 0.01
+  use_cuda: false
+  fidelity_weights: {coarse: 0.5, medium: 0.8, fine: 1.0}
+
+staging:
+  min_explore_calls: 5
+  force_focus_calls: 6
+  focus_trigger_mismatch: 0.4
+  min_focus_calls: 1
+  force_validate_calls: 7
+  validate_trigger_mismatch: 0.20
+  validate_trigger_uncertainty: 0.10
+  focus_fraction: 0.35
+  validate_fraction: 0.20
+
+campaign:
+  initial_cases: 4
+  max_iterations: 2
+  grid_points_per_dimension: 4
+  stop_relative_mismatch: 0.03
+
+planner:
+  mode: heuristic
+  candidate_shortlist: 4
+
+storage: {mode: memory}

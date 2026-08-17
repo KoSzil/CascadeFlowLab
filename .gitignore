@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+outputs/*
+!outputs/.gitkeep
+!outputs/channel_demo_results_explained/
+!outputs/channel_demo_results_explained/**
+.env
+openfoam_cases/

@@ -1,0 +1,6 @@
+-r requirements.txt
+psycopg[binary]>=3.2
+transformers>=4.48
+accelerate>=1.2
+jupyterlab>=4.2
+ipykernel>=6.29
